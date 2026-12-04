@@ -42,7 +42,7 @@ jobs:
         uses: SonarSource/gh-action_setup-cloudflare-warp@v1
 
       - name: Install mise and tools
-        uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
+        uses: SonarSource/mise-action-wrapper@08a07495daf91233c01abeceb0be0b7145b79c68 # validation of mise-action-wrapper#13
         with:
           version: 2026.10.2
           tool_versions: |
