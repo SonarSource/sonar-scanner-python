@@ -1,0 +1,62 @@
+name: Validate v2 warm
+on:
+  push:
+    branches: [feat/smarini/BUILD-12715-validate-v2-warm]
+  workflow_dispatch:
+
+env:
+  MISE_EXPERIMENTAL: "1"
+  MISE_PYTHON_GITHUB_ATTESTATIONS: "false"
+  POETRY_CACHE_DIR: ${{ github.workspace }}/.cache/pypoetry
+  POETRY_VIRTUALENVS_PATH: ${{ github.workspace }}/.cache/pypoetry/virtualenvs
+
+jobs:
+  warm:
+    name: ${{ matrix.name }}
+    runs-on: github-ubuntu-latest-s
+    permissions:
+      id-token: write
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: v2 + wrapper 2.2.0
+            ref: v2
+            prefix: validatev2warm-fixedv2
+          - name: v1 control + wrapper 2.2.0
+            ref: v1
+            prefix: validatev2warm-fixedv1
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install mise and tools (wrapper 2.2.0)
+        uses: SonarSource/mise-action-wrapper@058f4c006a2dd0dc3152f37d019bae6c65093b59 # 2.2.0
+        with:
+          cache_key_prefix: ${{ matrix.prefix }}
+          tool_versions: |
+            python 3.12.1
+          experimental: true
+      - name: State after wrapper
+        run: |
+          mise --version
+          which mise
+          du -sh ~/.local/share/mise 2>/dev/null || true
+      - name: Configure poetry v2
+        if: matrix.ref == 'v2'
+        uses: SonarSource/ci-github-actions/config-poetry@v2
+        with:
+          artifactory-reader-role: private-reader
+      - name: Configure poetry v1
+        if: matrix.ref == 'v1'
+        uses: SonarSource/ci-github-actions/config-poetry@v1
+        with:
+          artifactory-reader-role: private-reader
+      - name: Diagnostics
+        if: always()
+        run: |
+          mise --version
+          which mise
+          poetry --version
+          poetry version -s
+          du -sh ~/.local/share/mise 2>/dev/null || true
+          ls -la ~/.local/share/mise 2>/dev/null || true
