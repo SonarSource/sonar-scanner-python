@@ -1,0 +1,63 @@
+name: Validate mise cache single owner
+on:
+  push:
+    branches: [feat/smarini/BUILD-12715-validate-cache-single-owner]
+  workflow_dispatch:
+
+env:
+  MISE_EXPERIMENTAL: "1"
+  MISE_PYTHON_GITHUB_ATTESTATIONS: "false"
+  POETRY_CACHE_DIR: ${{ github.workspace }}/.cache/pypoetry
+  POETRY_VIRTUALENVS_PATH: ${{ github.workspace }}/.cache/pypoetry/virtualenvs
+
+jobs:
+  cold-wrapper-cache:
+    name: ${{ matrix.name }}
+    runs-on: github-ubuntu-latest-s
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: control config-poetry@v1
+            ref: v1
+          - name: fixed config-poetry@v1 backport
+            ref: feat/smarini/BUILD-12715-miseCacheSingleOwner-v1
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install mise and tools
+        uses: SonarSource/mise-action-wrapper@08a07495daf91233c01abeceb0be0b7145b79c68 # wrapper PR 13 head
+        with:
+          version: 2026.10.2
+          cache_key_prefix: validate-${{ github.run_id }}-${{ matrix.ref == 'v1' && 'control' || 'fixed' }}
+          tool_versions: |
+            python 3.12.1
+          experimental: true
+      - name: mise version after wrapper
+        run: mise --version
+      - name: Configure poetry (v1)
+        if: matrix.ref == 'v1'
+        id: config_control
+        continue-on-error: true
+        uses: SonarSource/ci-github-actions/config-poetry@v1
+        with:
+          artifactory-reader-role: private-reader
+      - name: Configure poetry (fixed)
+        if: matrix.ref != 'v1'
+        id: config_fixed
+        continue-on-error: true
+        uses: SonarSource/ci-github-actions/config-poetry@feat/smarini/BUILD-12715-miseCacheSingleOwner-v1
+        with:
+          artifactory-reader-role: private-reader
+      - name: Diagnostics after config-poetry
+        run: |
+          echo "mise --version: $(mise --version)"
+          echo "Configure poetry outcome: control=${{ steps.config_control.outcome }} fixed=${{ steps.config_fixed.outcome }}"
+          ls "$HOME/.local/share/mise/installs/pipx-poetry/2.2.1/poetry/lib/python3.12/site-packages" 2>/dev/null | grep -i '^filelock' || true
+      - name: Poetry sanity
+        run: poetry --version && poetry version -s && poetry install --dry-run
+      - name: Fail when Configure poetry failed
+        if: steps.config_control.outcome == 'failure' || steps.config_fixed.outcome == 'failure'
+        run: exit 1
