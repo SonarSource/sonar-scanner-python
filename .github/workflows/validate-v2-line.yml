@@ -1,7 +1,7 @@
-name: Validate mise cache single owner
+name: Validate v2 line
 on:
   push:
-    branches: [feat/smarini/BUILD-12715-validate-cache-single-owner]
+    branches: [feat/smarini/BUILD-12715-validate-v2-line]
   workflow_dispatch:
 
 env:
@@ -21,14 +21,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: control config-poetry@master, old caller wrapper
-            ref: master
+          - name: control config-poetry@v2, old caller wrapper
+            ref: v2
             old: true
           - name: fixed config-poetry@PR, old caller wrapper
             ref: pr
             old: true
-          - name: control config-poetry@master, wrapper 2.2.0
-            ref: master
+          - name: control config-poetry@v2, wrapper 2.2.0
+            ref: v2
             old: false
           - name: fixed config-poetry@PR, wrapper 2.2.0
             ref: pr
@@ -37,10 +37,10 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Install mise and tools (old wrapper)
         if: matrix.old
-        uses: SonarSource/mise-action-wrapper@08a07495daf91233c01abeceb0be0b7145b79c68 # wrapper PR 13 head
+        uses: SonarSource/mise-action-wrapper@08a07495daf91233c01abeceb0be0b7145b79c68
         with:
           version: 2026.10.2
-          cache_key_prefix: validate-${{ github.run_id }}-${{ strategy.job-index }}
+          cache_key_prefix: validatev2-${{ github.run_id }}-${{ strategy.job-index }}
           tool_versions: |
             python 3.12.1
           experimental: true
@@ -48,7 +48,7 @@ jobs:
         if: ${{ !matrix.old }}
         uses: SonarSource/mise-action-wrapper@058f4c006a2dd0dc3152f37d019bae6c65093b59 # 2.2.0
         with:
-          cache_key_prefix: validate-${{ github.run_id }}-${{ strategy.job-index }}
+          cache_key_prefix: validatev2-${{ github.run_id }}-${{ strategy.job-index }}
           tool_versions: |
             python 3.12.1
           experimental: true
@@ -61,18 +61,17 @@ jobs:
         uses: SonarSource/ci-github-actions/config-poetry@feat/smarini/BUILD-12715-miseCacheSingleOwner
         with:
           artifactory-reader-role: private-reader
-      - name: Configure poetry (master control)
-        if: matrix.ref == 'master'
-        id: config_master
+      - name: Configure poetry (v2 control)
+        if: matrix.ref == 'v2'
+        id: config_v2
         continue-on-error: true
-        uses: SonarSource/ci-github-actions/config-poetry@master
+        uses: SonarSource/ci-github-actions/config-poetry@v2
         with:
           artifactory-reader-role: private-reader
       - name: Diagnostics after config-poetry
         run: |
           echo "mise --version: $(mise --version)"
-          echo "Configure poetry outcome: fixed=${{ steps.config_fixed.outcome }} master=${{ steps.config_master.outcome }}"
-          ls "$HOME/.local/share/mise/installs/pipx-poetry/2.2.1/poetry/lib/python3.12/site-packages" 2>/dev/null | grep -i '^filelock' || true
+          echo "Configure poetry outcome: fixed=${{ steps.config_fixed.outcome }} v2=${{ steps.config_v2.outcome }}"
       - name: Poetry sanity
         run: poetry --version && poetry version -s && poetry install --dry-run
       - name: Fail when Configure poetry failed
