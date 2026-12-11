@@ -18,7 +18,7 @@ on:
           - custom
         default: minor
       version:
-        description: Only with "custom", the new version without -SNAPSHOT (e.g. 2.0.0)
+        description: Only with "custom", the new version (e.g. 2.0.0)
         type: string
         required: false
 
