@@ -34,7 +34,7 @@ jobs:
             development/kv/data/slack token | SLACK_TOKEN;
 
       - name: Send Slack Notification
-        uses: step-security/action-slack-notify@e4cdee14a905d9da46ba47ad9309704407d8cd79 # v2.4.0
+        uses: step-security/action-slack-notify@25731a1cd7488d46a11c20891f905d13573db2fb # v2.4.1
         env:
           SLACK_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).SLACK_TOKEN }}
           SLACK_CHANNEL: ops-ci-experience
