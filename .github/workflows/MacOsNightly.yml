@@ -16,6 +16,8 @@ on:
 env:
   MISE_EXPERIMENTAL: "1"
   MISE_PYTHON_GITHUB_ATTESTATIONS: "false"
+  # Nested mise actions restore different caches; keep live tool installations outside them.
+  MISE_INSTALLS_DIR: ${{ github.workspace }}/.cache/mise-installs
   POETRY_CACHE_DIR: ${{ github.workspace }}/.cache/pypoetry
   POETRY_VIRTUALENVS_PATH: ${{ github.workspace }}/.cache/pypoetry/virtualenvs
 
