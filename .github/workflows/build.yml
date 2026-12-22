@@ -54,16 +54,10 @@ jobs:
           tool_versions: |
             python 3.12.1
           experimental: true
-      - name: Diagnose poetry before config-poetry
-        if: always()
-        run: bash scripts/ci_diagnose_poetry.sh before-config-poetry
       - name: Configure poetry
         uses: SonarSource/ci-github-actions/config-poetry@v1
         with:
           artifactory-reader-role: private-reader
-      - name: Diagnose poetry after config-poetry
-        if: always()
-        run: bash scripts/ci_diagnose_poetry.sh after-config-poetry
       - run: |
           poetry install
 
