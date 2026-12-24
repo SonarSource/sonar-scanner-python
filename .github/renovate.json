@@ -10,6 +10,11 @@
   ],
   "packageRules": [
     {
+      "matchManagers": ["poetry"],
+      "groupName": null,
+      "groupSlug": null
+    },
+    {
       "description": "Enable only major, minor and patch version updates for github-actions and poetry",
       "matchManagers": ["github-actions", "poetry"],
       "matchUpdateTypes": [
